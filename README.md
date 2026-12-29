@@ -4,6 +4,10 @@
 
 Built by **Team Santa Claude** for the Build with AI: ABC Hackathon (ISE Department, DSATM Bengaluru).
 
+## Problem Statement
+
+Static 2D floorplans and campus maps are hard for blind and low-vision visitors—and newcomers—to translate into spatial routes, accessible exits, or physical tactile aids. TactileGrid turns flat floorplan images into an interactive 3D walkthrough, stereo-panning tactile-and-voice map, accessibility audit, and embossable Grade-1 Braille SVG.
+
 ## Features
 
 - **Gemini Vision Parsing (`/api/parse-floorplan`)**: Upload any 2D floorplan or campus wall-map photo (PNG, JPG, WEBP). A Vercel serverless endpoint extracts spaces into a normalized `0..1000` grid with auto-fit scaling and multi-model fallback while keeping API keys server-side.
