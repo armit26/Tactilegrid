@@ -1,16 +1,29 @@
-# React + Vite
+# TactileGrid
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+> Any flat 2D floorplan → Interactive 3D navigator, spatial tactile-and-voice map, and embossable Grade-1 Braille SVG.
 
-Currently, two official plugins are available:
+Built by **Team Santa Claude** for the Build with AI: ABC Hackathon (DSATM Bengaluru).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- **Gemini Vision Parsing (`/api/parse-floorplan`)**: Upload any 2D floorplan or campus map photo (PNG/JPG/WEBP). The serverless backend extracts spaces into a normalized `0..1000` grid with auto-fit scaling and multi-model fallback—API keys stay strictly server-side.
+- **3D Explorer (`src/components/Floorplan3D.jsx`)**: Plain Three.js interactive viewer with extruded translucent walls, floating labels, camera presets (`Isometric`, `Top-Down`, `Reset View`), and animated route display.
+- **Tactile & Voice Mode (`src/components/TactileCanvas.jsx`)**: Explore by dragging, tapping, or using **Arrow keys** (`Space` speaks position, `Enter` selects a room). Features **spatial stereo audio** (`StereoPannerNode`), wall-boundary buzz/haptics, ripple rings, and Paper/High-Contrast mode.
+- **Grade-1 Braille SVG Export (`src/utils/brailleSvg.js`)**: One-click printable SVG with 6-dot Grade-1 Braille cells, tactile hatch patterns (exits, stairs/elevators, restrooms), North arrow, and legend.
+- **Routing & Accessibility Audit (`src/utils/routing.js`)**: Computes shortest corridor/direct paths with spoken landmark directions and grades exits, step-free access, corridors, and restrooms.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Local Setup
 
-## Expanding the Oxlint configuration
+    npm install
+    cp .env.example .env.local
+    # Add GEMINI_API_KEY=your_key to .env.local (never commit it)
+    npm run dev
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Build
+
+    npm run build
+
+## Responsible AI & Security
+
+- `GEMINI_API_KEY` is used exclusively inside `api/parse-floorplan.js` and never bundled into client JavaScript.
+- Built-in sample layouts use strictly fictional data.
