@@ -1,16 +1,17 @@
 # TactileGrid
 
-> Any flat 2D floorplan → Interactive 3D navigator, spatial tactile-and-voice map, and embossable Grade-1 Braille SVG.
+> Any flat 2D floorplan -> Interactive 3D navigator, spatial tactile-and-voice map, and embossable Grade-1 Braille SVG.
 
-Built by **Team Santa Claude** for the Build with AI: ABC Hackathon (DSATM Bengaluru).
+Built by **Team Santa Claude** for the Build with AI: ABC Hackathon (ISE Department, DSATM Bengaluru).
 
 ## Features
 
-- **Gemini Vision Parsing (`/api/parse-floorplan`)**: Upload any 2D floorplan or campus map photo (PNG/JPG/WEBP). The serverless backend extracts spaces into a normalized `0..1000` grid with auto-fit scaling and multi-model fallback—API keys stay strictly server-side.
-- **3D Explorer (`src/components/Floorplan3D.jsx`)**: Plain Three.js interactive viewer with extruded translucent walls, floating labels, camera presets (`Isometric`, `Top-Down`, `Reset View`), and animated route display.
-- **Tactile & Voice Mode (`src/components/TactileCanvas.jsx`)**: Explore by dragging, tapping, or using **Arrow keys** (`Space` speaks position, `Enter` selects a room). Features **spatial stereo audio** (`StereoPannerNode`), wall-boundary buzz/haptics, ripple rings, and Paper/High-Contrast mode.
-- **Grade-1 Braille SVG Export (`src/utils/brailleSvg.js`)**: One-click printable SVG with 6-dot Grade-1 Braille cells, tactile hatch patterns (exits, stairs/elevators, restrooms), North arrow, and legend.
-- **Routing & Accessibility Audit (`src/utils/routing.js`)**: Computes shortest corridor/direct paths with spoken landmark directions and grades exits, step-free access, corridors, and restrooms.
+- **Gemini Vision Parsing (`/api/parse-floorplan`)**: Upload any 2D floorplan or campus wall-map photo (PNG, JPG, WEBP). A Vercel serverless endpoint extracts spaces into a normalized `0..1000` grid with auto-fit scaling and multi-model fallback while keeping API keys server-side.
+- **3D Explorer (`src/components/Floorplan3D.jsx` + `floorplan3dActors.js` / `floorplan3dTextures.js` / `floorplan3dHelpers.js`)**: Three.js architectural viewer with procedural floor/window textures, furnished rooms, stairs/elevators/exit canopies, Solid / Low / X-Ray wall modes, Blender-style navigation (`WASD`/`QE` fly, `1`/`3`/`7`/`0`/`R` views, `Space` walk), an articulated walking avatar with 3rd-person chase camera, and a viewport Fullscreen toggle.
+- **Landing Flythrough (`src/components/LandingFlythrough.jsx`)**: Scroll-driven and `auto-fly` 3D intro with chapter scrubbing before entering `#studio`.
+- **Tactile & Voice Mode (`src/components/InteractiveMap2D.jsx` + `src/components/TactileCanvas.jsx`)**: Drag, tap, or use Arrow keys (`Space` speaks position, `Enter` selects a room) with stereo panning (`StereoPannerNode`), wall-boundary buzz/haptics, ripple rings, Paper / High-Contrast themes, and a 2D Flat / 2.5D Relief switcher.
+- **Grade-1 Braille SVG Export (`src/utils/brailleSvg.js`)**: One-click printable SVG with 6-dot Grade-1 Braille cells, tactile hatch patterns for exits, stairs, elevators, and restrooms, North arrow, and legend.
+- **Routing & Accessibility Audit (`src/utils/routing.js`)**: Computes shortest corridor/direct paths with spoken landmark directions and checks exits, step-free access, corridors, and restrooms.
 
 ## Local Setup
 
@@ -23,7 +24,8 @@ Built by **Team Santa Claude** for the Build with AI: ABC Hackathon (DSATM Benga
 
     npm run build
 
-## Responsible AI & Security
+## Deployment & Security
 
-- `GEMINI_API_KEY` is used exclusively inside `api/parse-floorplan.js` and never bundled into client JavaScript.
-- Built-in sample layouts use strictly fictional data.
+- Deployed on Vercel with Vite (`dist/`) and serverless API routes under `api/`.
+- `GEMINI_API_KEY` is read strictly inside `api/parse-floorplan.js` and is never bundled into client JavaScript.
+- Built-in sample layouts use fictional data.
