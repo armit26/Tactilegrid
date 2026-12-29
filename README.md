@@ -36,8 +36,7 @@
   <a href="#-features"><strong>Features</strong></a> ·
   <a href="#-architecture"><strong>Architecture</strong></a> ·
   <a href="#-controls--accessibility"><strong>Controls</strong></a> ·
-  <a href="#-local-setup"><strong>Local Setup</strong></a> ·
-  <a href="#-contributors"><strong>Team</strong></a>
+  <a href="#local-setup"><strong>Local Setup</strong></a>
 </p>
 
 </div>
@@ -215,97 +214,23 @@ Tactilegrid/
 
 ---
 
-## 🚀 Local Setup
+## Local Setup
 
 ```bash
-git clone https://github.com/armit26/Tactilegrid.git
-cd Tactilegrid
 npm install
 cp .env.example .env.local
 # Add GEMINI_API_KEY=your_key to .env.local (never commit it)
 npm run dev
 ```
 
-### Scripts
+## Build
 
 ```bash
-npm run dev       # Start Vite dev server (http://localhost:5173)
-npm run build     # Production bundle -> dist/
-npm run preview   # Preview production build locally
-npm run lint      # Run oxlint across the repository
+npm run build
 ```
 
-> **Note:** For testing `/api/parse-floorplan` locally, run with Vercel CLI (`vercel dev`) so the serverless function reads `GEMINI_API_KEY` from `.env.local`.
+## Deployment & Security
 
----
-
-## 🛡 Deployment & Security
-
-- **Platform:** Deployed on **Vercel** with Vite static output (`dist/`) and serverless API routes under `api/`.
-- **Secret Hygiene:** `GEMINI_API_KEY` is read strictly inside `api/parse-floorplan.js` and is never exposed in client bundles. `.env*` files are gitignored while `.env.example` stays blank.
-- **Privacy:** All built-in sample blueprints use strictly fictional building layouts and room names.
-- **AI Tools Disclosure:** Built with assistance from **Google Antigravity** and **Gemini** for vision parsing, architecture scaffolding, Three.js rendering polish, and documentation.
-
----
-
-## 🤝 Contributing
-
-1. Fork or clone the repository and branch from latest `main`:
-   ```bash
-   git checkout main && git pull origin main
-   git checkout -b feat/your-feature-name
-   ```
-2. Keep changes focused and run verification before opening a PR:
-   ```bash
-   npm run build && npm run lint
-   ```
-3. Open a Pull Request against `main` (`.github/CODEOWNERS` automatically assigns review to **`@armit26`**).
-
----
-
-## 👥 Contributors — Team Santa Claude
-
-<table>
-  <tr>
-    <td align="center">
-      <a href="https://github.com/armit26">
-        <img src="https://github.com/armit26.png?size=96" width="80" height="80" alt="Armit" style="border-radius:50%" /><br />
-        <sub><b>Armit (@armit26)</b></sub>
-      </a><br />
-      <sub>Gemini Vision API · Tactile/Voice · Braille SVG · Routing &amp; Fullscreen</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/VoidxAyush">
-        <img src="https://github.com/VoidxAyush.png?size=96" width="80" height="80" alt="Ayush Singh" style="border-radius:50%" /><br />
-        <sub><b>Ayush Singh (@VoidxAyush)</b></sub>
-      </a><br />
-      <sub>3D Explorer · Landing Flythrough · Blender Nav · Walking Avatar · Studio UI</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/pathakayushi133">
-        <img src="https://github.com/pathakayushi133.png?size=96" width="80" height="80" alt="Ayushi Pathak" style="border-radius:50%" /><br />
-        <sub><b>Ayushi Pathak (@pathakayushi133)</b></sub>
-      </a><br />
-      <sub>Problem Statement · Product Narrative &amp; Pitch Docs</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/moulyasnayak">
-        <img src="https://github.com/moulyasnayak.png?size=96" width="80" height="80" alt="Moulya S Nayak" style="border-radius:50%" /><br />
-        <sub><b>Moulya S Nayak (@moulyasnayak)</b></sub>
-      </a><br />
-      <sub>Documentation · Feature Revision &amp; QA Review</sub>
-    </td>
-  </tr>
-</table>
-
-<p align="center">
-  <a href="https://github.com/armit26/Tactilegrid/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=armit26/Tactilegrid" alt="TactileGrid Contributors" />
-  </a>
-</p>
-
----
-
-<div align="center">
-  <sub>Made with purpose by <strong>Team Santa Claude</strong> · Build with AI: ABC Hackathon · ISE Dept., DSATM Bengaluru</sub>
-</div>
+- Deployed on Vercel with Vite (`dist/`) and serverless API routes under `api/`.
+- `GEMINI_API_KEY` is read strictly inside `api/parse-floorplan.js` and is never bundled into client JavaScript.
+- Built-in sample layouts use fictional data.
