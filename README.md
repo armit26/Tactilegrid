@@ -71,8 +71,6 @@ Static 2D floorplans and wall-mounted campus maps are difficult for newcomers to
 | **Tactile & Voice (2D / 2.5D)** | Drag, tap, or navigate with **Arrow keys** across Paper or AAA High-Contrast obsidian modes. Triggers stereo-panned Web Audio (`StereoPannerNode`), wall-boundary buzz (`navigator.vibrate`), visual ripples, spoken landmark readouts, and an interactive **2.5D Relief** CSS tilt toggle. |
 | **Braille SVG Export** | One-click downloadable raised-line SVG with **Grade-1 6-dot Braille cells**, hatched exits, dotted stairs/elevators, ribbed restrooms, North compass arrow, and legend. |
 
-*(Drop `studio-3d.png`, `tactile-2d.png`, and `braille-svg.png` into `docs/screenshots/` to display additional live captures right here.)*
-
 ---
 
 ## ✨ Features
