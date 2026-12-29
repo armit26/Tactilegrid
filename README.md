@@ -9,29 +9,6 @@
 **Built by Team Santa Claude** for **Build with AI: ABC Hackathon** (ISE Department, DSATM Bengaluru)
 
 <p>
-  <a href="https://github.com/armit26/Tactilegrid/releases">
-    <img src="https://img.shields.io/github/v/tag/armit26/Tactilegrid?label=release&color=E5F34A&labelColor=141B2D&style=flat-square" alt="Latest Release Tag" />
-  </a>
-  <a href="https://github.com/armit26/Tactilegrid/commits/main">
-    <img src="https://img.shields.io/github/last-commit/armit26/Tactilegrid?color=38BDF8&labelColor=141B2D&style=flat-square" alt="Last Commit" />
-  </a>
-  <a href="https://github.com/armit26/Tactilegrid/stargazers">
-    <img src="https://img.shields.io/github/stars/armit26/Tactilegrid?color=FACC15&labelColor=141B2D&style=flat-square" alt="GitHub Stars" />
-  </a>
-  <a href="https://github.com/armit26/Tactilegrid/network/members">
-    <img src="https://img.shields.io/github/forks/armit26/Tactilegrid?color=10B981&labelColor=141B2D&style=flat-square" alt="GitHub Forks" />
-  </a>
-  <a href="https://github.com/armit26/Tactilegrid/issues">
-    <img src="https://img.shields.io/github/issues/armit26/Tactilegrid?color=F97316&labelColor=141B2D&style=flat-square" alt="Open Issues" />
-  </a>
-  <img src="https://img.shields.io/badge/React-19.3-2563EB?labelColor=141B2D&style=flat-square" alt="React 19" />
-  <img src="https://img.shields.io/badge/Three.js-0.188-0891B2?labelColor=141B2D&style=flat-square" alt="Three.js" />
-  <img src="https://img.shields.io/badge/Vite-8.4-646CFF?labelColor=141B2D&style=flat-square" alt="Vite 8" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS-4.3-38BDF8?labelColor=141B2D&style=flat-square" alt="Tailwind CSS 4" />
-  <img src="https://img.shields.io/badge/Gemini_Vision-Serverless-10B981?labelColor=141B2D&style=flat-square" alt="Gemini Vision" />
-</p>
-
-<p>
   <a href="#-live-preview--screenshots"><strong>Screenshots</strong></a> ·
   <a href="#-features"><strong>Features</strong></a> ·
   <a href="#-architecture"><strong>Architecture</strong></a> ·
