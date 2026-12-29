@@ -1,122 +1,16 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { Compass, Layers, RotateCcw } from 'lucide-react';
-
-const SCALE = 0.08;
-
-const TYPE_STYLE = {
-  room: { pad: 0xdbeafe, wall: 0x2563eb, wallOpacity: 0.42, wallH: 6.2, edge: 0x1e3a8a, wallThick: 0.9 },
-  corridor: { pad: 0xe2e8f0, wall: 0x64748b, wallOpacity: 0.3, wallH: 1.15, edge: 0x475569, wallThick: 0.55 },
-  exit: { pad: 0xa7f3d0, wall: 0x10b981, wallOpacity: 0.56, wallH: 4.8, edge: 0x065f46, wallThick: 0.9 },
-  stairs: { pad: 0xfde68a, wall: 0xf59e0b, wallOpacity: 0.58, wallH: 5.6, edge: 0x92400e, wallThick: 0.85 },
-  elevator: { pad: 0xfcd34d, wall: 0xd97706, wallOpacity: 0.65, wallH: 7.4, edge: 0x78350f, wallThick: 0.95 },
-  restroom: { pad: 0xa5f3fc, wall: 0x0891b2, wallOpacity: 0.52, wallH: 5.2, edge: 0x155e75, wallThick: 0.85 },
-};
-
-const LEGEND_ITEMS = [
-  { key: 'room', label: 'Room', swatch: '#2563EB' },
-  { key: 'corridor', label: 'Corridor', swatch: '#94A3B8' },
-  { key: 'exit', label: 'Exit / Start', swatch: '#10B981' },
-  { key: 'stairs', label: 'Stairs / Lift', swatch: '#F59E0B' },
-  { key: 'restroom', label: 'Restroom', swatch: '#0891B2' },
-];
-
-const CAMERA_PRESETS = {
-  isometric: { pos: new THREE.Vector3(56, 58, 66), target: new THREE.Vector3(0, 0, 0) },
-  topDown: { pos: new THREE.Vector3(0, 108, 0.01), target: new THREE.Vector3(0, 0, 0) },
-  reset: { pos: new THREE.Vector3(48, 52, 64), target: new THREE.Vector3(0, 0, 0) },
-};
-
-function createLabelSprite(text, tagText, accentHex) {
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
-  const dpr = 2;
-  const padX = 16;
-  const fontMain = '700 22px "Space Grotesk", system-ui, sans-serif';
-  const fontTag = '600 13px "JetBrains Mono", monospace';
-
-  ctx.font = fontMain;
-  const mainW = ctx.measureText(text).width;
-  ctx.font = fontTag;
-  const tagW = tagText ? ctx.measureText(tagText).width + 18 : 0;
-
-  const boxW = Math.max(110, Math.ceil(mainW + tagW + padX * 2));
-  const boxH = 44;
-
-  canvas.width = boxW * dpr;
-  canvas.height = boxH * dpr;
-  ctx.scale(dpr, dpr);
-
-  const r = 6;
-  ctx.fillStyle = tagText ? '#141B2D' : 'rgba(255, 255, 255, 0.94)';
-  ctx.strokeStyle = tagText ? accentHex : '#141B2D';
-  ctx.lineWidth = tagText ? 2.5 : 1.5;
-
-  ctx.beginPath();
-  ctx.moveTo(r, 1);
-  ctx.lineTo(boxW - r, 1);
-  ctx.quadraticCurveTo(boxW - 1, 1, boxW - 1, r);
-  ctx.lineTo(boxW - 1, boxH - r);
-  ctx.quadraticCurveTo(boxW - 1, boxH - 1, boxW - r, boxH - 1);
-  ctx.lineTo(r, boxH - 1);
-  ctx.quadraticCurveTo(1, boxH - 1, 1, boxH - r);
-  ctx.lineTo(1, r);
-  ctx.quadraticCurveTo(1, 1, r, 1);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = accentHex;
-  ctx.beginPath();
-  ctx.arc(padX - 4, boxH / 2, 4.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.font = fontMain;
-  ctx.fillStyle = tagText ? '#FFFFFF' : '#141B2D';
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'left';
-  ctx.fillText(text, padX + 7, boxH / 2 + 0.5);
-
-  if (tagText) {
-    ctx.font = fontTag;
-    ctx.fillStyle = accentHex;
-    ctx.textAlign = 'right';
-    ctx.fillText(tagText, boxW - padX + 4, boxH / 2 + 1);
-  }
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
-
-  const material = new THREE.SpriteMaterial({
-    map: texture,
-    transparent: true,
-    depthTest: false,
-    depthWrite: false,
-  });
-
-  const sprite = new THREE.Sprite(material);
-  const worldScale = 0.082;
-  sprite.scale.set(boxW * worldScale, boxH * worldScale, 1);
-  sprite.renderOrder = 20;
-  return { sprite };
-}
-
-function disposeGroup(group) {
-  if (!group) return;
-  group.traverse((obj) => {
-    if (obj.geometry && typeof obj.geometry.dispose === 'function') obj.geometry.dispose();
-    if (obj.material) {
-      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-      mats.forEach((m) => {
-        if (m.map && typeof m.map.dispose === 'function') m.map.dispose();
-        if (typeof m.dispose === 'function') m.dispose();
-      });
-    }
-  });
-  while (group.children.length > 0) group.remove(group.children[0]);
-}
+import { Compass, Eye, Layers, Pause, Play, RotateCcw, Video } from 'lucide-react';
+import {
+  CAMERA_PRESETS,
+  LEGEND_ITEMS,
+  SCALE,
+  TYPE_STYLE,
+  WALL_MODES,
+  createLabelSprite,
+  disposeGroup,
+} from './floorplan3dHelpers';
 
 export default function Floorplan3D({
   floorplan,
@@ -128,7 +22,23 @@ export default function Floorplan3D({
   const containerRef = useRef(null);
   const onSelectRoomRef = useRef(onSelectRoom);
   const [hoveredRoom, setHoveredRoom] = useState(null);
+  const [focusedRoomId, setFocusedRoomId] = useState(null);
   const [activeView, setActiveView] = useState('isometric');
+  const [wallMode, setWallMode] = useState('solid');
+  const [isWalking, setIsWalking] = useState(false);
+  const [followCam, setFollowCam] = useState(false);
+  const [walkProgress, setWalkProgress] = useState(0);
+
+  const wallModeRef = useRef(wallMode);
+  const isWalkingRef = useRef(isWalking);
+  const followCamRef = useRef(followCam);
+  const focusedIdRef = useRef(focusedRoomId);
+
+  useEffect(() => { onSelectRoomRef.current = onSelectRoom; }, [onSelectRoom]);
+  useEffect(() => { wallModeRef.current = wallMode; }, [wallMode]);
+  useEffect(() => { isWalkingRef.current = isWalking; }, [isWalking]);
+  useEffect(() => { followCamRef.current = followCam; }, [followCam]);
+  useEffect(() => { focusedIdRef.current = focusedRoomId; }, [focusedRoomId]);
 
   const sceneRefs = useRef({
     scene: null,
@@ -139,9 +49,13 @@ export default function Floorplan3D({
     routeGroup: null,
     pickables: [],
     roomMeshes: new Map(),
+    labels: [],
     routeCurve: null,
     beacon: null,
     beaconRing: null,
+    walkT: 0,
+    lastFrame: 0,
+    lastHudSync: 0,
     camGoal: null,
     targetGoal: null,
     hoveredId: null,
@@ -149,27 +63,71 @@ export default function Floorplan3D({
     clockStart: 0,
   });
 
-  useEffect(() => {
-    onSelectRoomRef.current = onSelectRoom;
-  }, [onSelectRoom]);
-
   const animateCameraTo = useCallback((presetKey) => {
     const preset = CAMERA_PRESETS[presetKey] || CAMERA_PRESETS.reset;
     sceneRefs.current.camGoal = preset.pos.clone();
     sceneRefs.current.targetGoal = preset.target.clone();
     setActiveView(presetKey);
+    if (presetKey === 'reset') {
+      setFocusedRoomId(null);
+      setFollowCam(false);
+    }
   }, []);
+
+  const toggleWalkRoute = useCallback(() => {
+    const state = sceneRefs.current;
+    if (!state.routeCurve) return;
+    setIsWalking((prev) => {
+      const next = !prev;
+      if (next && state.walkT >= 0.995) {
+        state.walkT = 0;
+        setWalkProgress(0);
+      }
+      if (next) {
+        state.camGoal = null;
+        state.targetGoal = null;
+      }
+      return next;
+    });
+  }, []);
+
+  const restartWalk = useCallback(() => {
+    const state = sceneRefs.current;
+    if (!state.routeCurve) return;
+    state.walkT = 0;
+    setWalkProgress(0);
+    setIsWalking(true);
+  }, []);
+
+  const applyWallModeVisuals = useCallback((modeId) => {
+    const cfg = WALL_MODES.find((m) => m.id === modeId) || WALL_MODES[0];
+    sceneRefs.current.roomMeshes.forEach((entry) => {
+      const scaleY = entry.room.type === 'corridor' ? Math.max(0.5, cfg.mult) : cfg.mult;
+      entry.wallHolder.scale.y = scaleY;
+      entry.baseWallOpacity =
+        modeId === 'xray'
+          ? Math.max(0.11, entry.rawWallOpacity * cfg.opScale)
+          : Math.min(0.92, entry.rawWallOpacity * cfg.opScale);
+      entry.wallMat.opacity = entry.baseWallOpacity;
+      entry.edgeMat.opacity = modeId === 'xray' ? 0.96 : 0.72;
+      if (entry.labelSprite) {
+        entry.labelSprite.position.y = entry.padH + entry.baseWallH * scaleY + 2.8 + entry.staggerY;
+      }
+    });
+  }, []);
+
+  useEffect(() => { applyWallModeVisuals(wallMode); }, [wallMode, applyWallModeVisuals]);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     const width = Math.max(240, container.clientWidth);
-    const height = Math.max(260, container.clientHeight);
+    const height = Math.max(280, container.clientHeight);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xefeae0);
-    scene.fog = new THREE.Fog(0xefeae0, 140, 290);
+    scene.background = new THREE.Color(0xede7db);
+    scene.fog = new THREE.Fog(0xede7db, 145, 300);
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.5, 450);
     camera.position.copy(CAMERA_PRESETS.isometric.pos);
@@ -180,72 +138,78 @@ export default function Floorplan3D({
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.06;
     container.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.maxPolarAngle = Math.PI / 2 - 0.06;
-    controls.minDistance = 24;
+    controls.maxPolarAngle = Math.PI / 2 - 0.05;
+    controls.minDistance = 16;
     controls.maxDistance = 175;
     controls.panSpeed = 0.9;
-    controls.touches = {
-      ONE: THREE.TOUCH.ROTATE,
-      TWO: THREE.TOUCH.DOLLY_PAN,
-    };
+    controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.05);
-    hemiLight.position.set(0, 80, 0);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.15);
+    hemiLight.position.set(0, 90, 0);
     scene.add(hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xfffcf5, 0.95);
-    dirLight.position.set(42, 74, 48);
-    dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(1024, 1024);
-    dirLight.shadow.camera.near = 10;
-    dirLight.shadow.camera.far = 200;
+    const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.08);
+    keyLight.position.set(46, 82, 48);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 10;
+    keyLight.shadow.camera.far = 220;
     const d = 58;
-    dirLight.shadow.camera.left = -d;
-    dirLight.shadow.camera.right = d;
-    dirLight.shadow.camera.top = d;
-    dirLight.shadow.camera.bottom = -d;
-    dirLight.shadow.bias = -0.0005;
-    scene.add(dirLight);
+    keyLight.shadow.camera.left = -d;
+    keyLight.shadow.camera.right = d;
+    keyLight.shadow.camera.top = d;
+    keyLight.shadow.camera.bottom = -d;
+    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.radius = 2.5;
+    scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.35);
-    rimLight.position.set(-50, 30, -40);
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.42);
+    rimLight.position.set(-54, 34, -44);
     scene.add(rimLight);
 
-    const plateGeo = new THREE.BoxGeometry(88, 1.6, 88);
-    const plateMat = new THREE.MeshStandardMaterial({ color: 0xf8f6f0, roughness: 0.9, metalness: 0.02 });
+    const warmBounce = new THREE.DirectionalLight(0xfde68a, 0.22);
+    warmBounce.position.set(18, 12, -55);
+    scene.add(warmBounce);
+
+    const plinthGeo = new THREE.BoxGeometry(92, 2.2, 92);
+    const plinthMat = new THREE.MeshStandardMaterial({ color: 0xe2dcd0, roughness: 0.92, metalness: 0.02 });
+    const plinth = new THREE.Mesh(plinthGeo, plinthMat);
+    plinth.position.y = -2.1;
+    plinth.receiveShadow = true;
+    scene.add(plinth);
+
+    const plateGeo = new THREE.BoxGeometry(88, 1.2, 88);
+    const plateMat = new THREE.MeshStandardMaterial({ color: 0xf9f7f2, roughness: 0.88, metalness: 0.02 });
     const plate = new THREE.Mesh(plateGeo, plateMat);
-    plate.position.y = -0.95;
+    plate.position.y = -0.68;
     plate.receiveShadow = true;
     scene.add(plate);
 
     const plateEdges = new THREE.LineSegments(
       new THREE.EdgesGeometry(plateGeo),
-      new THREE.LineBasicMaterial({ color: 0x141b2d, transparent: true, opacity: 0.45 })
+      new THREE.LineBasicMaterial({ color: 0x141b2d, transparent: true, opacity: 0.55 })
     );
     plateEdges.position.copy(plate.position);
     scene.add(plateEdges);
 
-    const grid = new THREE.GridHelper(84, 21, 0x94a3b8, 0xd6d1c7);
-    grid.position.y = -0.08;
-    if (Array.isArray(grid.material)) {
-      grid.material.forEach((m) => {
-        m.transparent = true;
-        m.opacity = 0.55;
-      });
+    const majorGrid = new THREE.GridHelper(84, 14, 0x64748b, 0xd8d3c8);
+    majorGrid.position.y = -0.05;
+    if (Array.isArray(majorGrid.material)) {
+      majorGrid.material.forEach((m) => { m.transparent = true; m.opacity = 0.55; });
     } else {
-      grid.material.transparent = true;
-      grid.material.opacity = 0.55;
+      majorGrid.material.transparent = true;
+      majorGrid.material.opacity = 0.55;
     }
-    scene.add(grid);
+    scene.add(majorGrid);
 
     const northShape = new THREE.Shape();
-    northShape.moveTo(0, 3.2);
+    northShape.moveTo(0, 3.6);
     northShape.lineTo(-1.8, -1.6);
     northShape.lineTo(1.8, -1.6);
     northShape.closePath();
@@ -253,7 +217,7 @@ export default function Floorplan3D({
     const northMat = new THREE.MeshBasicMaterial({ color: 0x141b2d, side: THREE.DoubleSide });
     const northArrow = new THREE.Mesh(northGeo, northMat);
     northArrow.rotation.x = -Math.PI / 2;
-    northArrow.position.set(0, -0.05, -42.5);
+    northArrow.position.set(0, 0.02, -42.4);
     scene.add(northArrow);
 
     const roomsGroup = new THREE.Group();
@@ -269,6 +233,7 @@ export default function Floorplan3D({
     state.roomsGroup = roomsGroup;
     state.routeGroup = routeGroup;
     state.clockStart = performance.now();
+    state.lastFrame = performance.now();
 
     const raycaster = new THREE.Raycaster();
     const ndc = new THREE.Vector2();
@@ -288,12 +253,14 @@ export default function Floorplan3D({
         const prevEntry = state.roomMeshes.get(state.hoveredId);
         prevEntry.padMat.emissiveIntensity = prevEntry.baseEmissiveIntensity;
         prevEntry.wallMat.opacity = prevEntry.baseWallOpacity;
+        if (prevEntry.hoverOutline) prevEntry.hoverOutline.visible = false;
       }
       state.hoveredId = nextId;
       if (nextId && state.roomMeshes.has(nextId)) {
         const nextEntry = state.roomMeshes.get(nextId);
-        nextEntry.padMat.emissiveIntensity = Math.max(nextEntry.baseEmissiveIntensity, 0.28);
-        nextEntry.wallMat.opacity = Math.min(0.92, nextEntry.baseWallOpacity + 0.22);
+        nextEntry.padMat.emissiveIntensity = Math.max(nextEntry.baseEmissiveIntensity, 0.34);
+        nextEntry.wallMat.opacity = Math.min(0.92, nextEntry.baseWallOpacity + 0.25);
+        if (nextEntry.hoverOutline) nextEntry.hoverOutline.visible = true;
         renderer.domElement.style.cursor = 'pointer';
         setHoveredRoom(nextEntry.room);
       } else {
@@ -308,6 +275,7 @@ export default function Floorplan3D({
       downY = e.clientY;
       state.camGoal = null;
       state.targetGoal = null;
+      setFollowCam(false);
     };
 
     const onPointerMove = (e) => {
@@ -330,7 +298,23 @@ export default function Floorplan3D({
       const hits = raycaster.intersectObjects(state.pickables, false);
       if (hits.length > 0) {
         const room = hits[0].object.userData?.room;
-        if (room && typeof onSelectRoomRef.current === 'function') onSelectRoomRef.current(room);
+        if (room) {
+          const entry = state.roomMeshes.get(room.id);
+          if (entry) {
+            const target = entry.worldCenter.clone();
+            target.y = 2.4;
+            const span = Math.max(entry.worldW, entry.worldD, 14);
+            state.camGoal = new THREE.Vector3(
+              target.x + span * 1.12,
+              Math.max(20, span * 1.24),
+              target.z + span * 1.32
+            );
+            state.targetGoal = target;
+            setFocusedRoomId(room.id);
+            setActiveView('focus');
+          }
+          if (typeof onSelectRoomRef.current === 'function') onSelectRoomRef.current(room);
+        }
       }
     };
 
@@ -349,23 +333,29 @@ export default function Floorplan3D({
       const entry = entries[0];
       if (!entry) return;
       const w = Math.max(200, entry.contentRect.width);
-      const h = Math.max(220, entry.contentRect.height);
+      const h = Math.max(240, entry.contentRect.height);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     });
     ro.observe(container);
 
+    const proj = new THREE.Vector3();
+    const tangent = new THREE.Vector3();
+
     const animate = () => {
       state.rafId = requestAnimationFrame(animate);
-      const elapsed = (performance.now() - state.clockStart) / 1000;
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - state.lastFrame) / 1000);
+      state.lastFrame = now;
+      const elapsed = (now - state.clockStart) / 1000;
 
       if (state.camGoal && state.targetGoal) {
-        camera.position.lerp(state.camGoal, 0.11);
-        controls.target.lerp(state.targetGoal, 0.11);
+        camera.position.lerp(state.camGoal, 0.095);
+        controls.target.lerp(state.targetGoal, 0.095);
         if (
-          camera.position.distanceTo(state.camGoal) < 0.25 &&
-          controls.target.distanceTo(state.targetGoal) < 0.15
+          camera.position.distanceTo(state.camGoal) < 0.22 &&
+          controls.target.distanceTo(state.targetGoal) < 0.14
         ) {
           camera.position.copy(state.camGoal);
           controls.target.copy(state.targetGoal);
@@ -375,19 +365,83 @@ export default function Floorplan3D({
       }
 
       if (state.beacon && state.routeCurve) {
-        const t = (elapsed * 0.22) % 1;
+        if (isWalkingRef.current) {
+          state.walkT = Math.min(1, state.walkT + dt * 0.16);
+          if (state.walkT >= 1) {
+            isWalkingRef.current = false;
+            setIsWalking(false);
+          }
+        } else {
+          state.walkT = (state.walkT + dt * 0.09) % 1;
+        }
+
+        const t = THREE.MathUtils.clamp(state.walkT, 0, 1);
         const pos = state.routeCurve.getPointAt(t);
         state.beacon.position.copy(pos);
-        state.beacon.scale.setScalar(1 + Math.sin(elapsed * 6) * 0.16);
+        const pulse = isWalkingRef.current
+          ? 1.25 + Math.sin(elapsed * 9) * 0.2
+          : 1 + Math.sin(elapsed * 5) * 0.14;
+        state.beacon.scale.setScalar(pulse);
+
         if (state.beaconRing) {
-          state.beaconRing.position.set(pos.x, pos.y - 0.12, pos.z);
-          const prog = (elapsed * 1.4) % 1;
-          state.beaconRing.scale.setScalar(1 + prog * 1.35);
-          state.beaconRing.material.opacity = Math.max(0, 0.65 * (1 - prog));
+          state.beaconRing.position.set(pos.x, pos.y - 0.14, pos.z);
+          const ringProg = (elapsed * (isWalkingRef.current ? 1.9 : 1.15)) % 1;
+          state.beaconRing.scale.setScalar(1 + ringProg * 1.6);
+          state.beaconRing.material.opacity = Math.max(0, 0.72 * (1 - ringProg));
+        }
+
+        if (isWalkingRef.current && followCamRef.current) {
+          state.routeCurve.getTangentAt(t, tangent);
+          const chasePos = pos.clone().addScaledVector(tangent, -20).add(new THREE.Vector3(0, 17, 0));
+          const lookAhead = pos.clone().addScaledVector(tangent, 10).add(new THREE.Vector3(0, 0.8, 0));
+          camera.position.lerp(chasePos, 0.08);
+          controls.target.lerp(lookAhead, 0.1);
+        }
+
+        if (now - state.lastHudSync > 80) {
+          state.lastHudSync = now;
+          setWalkProgress(Math.round(t * 100));
         }
       }
 
       controls.update();
+
+      if (state.labels.length > 0) {
+        const vw = renderer.domElement.clientWidth || 1;
+        const vh = renderer.domElement.clientHeight || 1;
+        const ordered = [...state.labels].sort((a, b) => {
+          const prio = (item) => {
+            if (item.roomId === state.hoveredId || item.roomId === focusedIdRef.current) return 4;
+            if (item.isEndpoint) return 3;
+            if (item.type === 'exit') return 2;
+            if (item.type === 'corridor') return 0;
+            return 1;
+          };
+          return prio(b) - prio(a);
+        });
+
+        const placed = [];
+        ordered.forEach((item) => {
+          proj.copy(item.sprite.getWorldPosition(proj));
+          proj.project(camera);
+          const sx = (proj.x * 0.5 + 0.5) * vw;
+          const sy = (-proj.y * 0.5 + 0.5) * vh;
+          const w = Math.min(126, item.boxW * 0.68);
+          const h = item.boxH * 0.68;
+          const rect = { x1: sx - w / 2, x2: sx + w / 2, y1: sy - h / 2, y2: sy + h / 2 };
+
+          const isHighPrio =
+            item.isEndpoint || item.roomId === state.hoveredId || item.roomId === focusedIdRef.current;
+          const overlaps =
+            !isHighPrio &&
+            placed.some((r) => !(rect.x2 < r.x1 || rect.x1 > r.x2 || rect.y2 < r.y1 || rect.y1 > r.y2));
+
+          const targetOpacity = proj.z > 1 ? 0 : overlaps ? 0.14 : 1;
+          item.sprite.material.opacity += (targetOpacity - item.sprite.material.opacity) * 0.22;
+          if (!overlaps && proj.z <= 1) placed.push(rect);
+        });
+      }
+
       renderer.render(scene, camera);
     };
     animate();
@@ -402,20 +456,21 @@ export default function Floorplan3D({
       controls.dispose();
       disposeGroup(roomsGroup);
       disposeGroup(routeGroup);
+      plinthGeo.dispose();
+      plinthMat.dispose();
       plateGeo.dispose();
       plateMat.dispose();
       plateEdges.geometry.dispose();
       plateEdges.material.dispose();
       northGeo.dispose();
       northMat.dispose();
-      grid.geometry?.dispose();
-      if (Array.isArray(grid.material)) grid.material.forEach((m) => m.dispose());
-      else grid.material?.dispose();
+      majorGrid.geometry?.dispose();
+      if (Array.isArray(majorGrid.material)) majorGrid.material.forEach((m) => m.dispose());
+      else majorGrid.material?.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) container.removeChild(renderer.domElement);
     };
   }, []);
-
   useEffect(() => {
     const state = sceneRefs.current;
     if (!state.roomsGroup) return;
@@ -423,6 +478,7 @@ export default function Floorplan3D({
     disposeGroup(state.roomsGroup);
     state.pickables = [];
     state.roomMeshes.clear();
+    state.labels = [];
     state.hoveredId = null;
 
     if (!floorplan || !Array.isArray(floorplan.rooms) || floorplan.rooms.length === 0) return;
@@ -430,7 +486,7 @@ export default function Floorplan3D({
     const gw = floorplan.gridWidth || 1000;
     const gh = floorplan.gridHeight || 1000;
 
-    floorplan.rooms.forEach((room) => {
+    floorplan.rooms.forEach((room, idx) => {
       if (!room) return;
       const style = TYPE_STYLE[room.type] || TYPE_STYLE.room;
       const isStart = room.id === startRoomId;
@@ -446,12 +502,12 @@ export default function Floorplan3D({
 
       const padH = room.type === 'corridor' ? 0.45 : 0.72;
       const padGeo = new THREE.BoxGeometry(w, padH, d);
-      const baseEmissiveIntensity = isStart || isEnd ? 0.34 : 0.03;
+      const baseEmissiveIntensity = isStart || isEnd ? 0.36 : 0.04;
 
       const padMat = new THREE.MeshStandardMaterial({
         color: isStart ? 0x6ee7b7 : isEnd ? 0xfcd34d : style.pad,
-        roughness: 0.55,
-        metalness: 0.05,
+        roughness: 0.52,
+        metalness: 0.06,
         emissive: isStart ? 0x10b981 : isEnd ? 0xf59e0b : style.wall,
         emissiveIntensity: baseEmissiveIntensity,
       });
@@ -469,31 +525,35 @@ export default function Floorplan3D({
         new THREE.LineBasicMaterial({
           color: isStart ? 0x047857 : isEnd ? 0xb45309 : 0x141b2d,
           transparent: true,
-          opacity: isStart || isEnd ? 0.95 : 0.5,
+          opacity: isStart || isEnd ? 0.96 : 0.52,
         })
       );
       padOutline.position.copy(padMesh.position);
       roomGroup.add(padOutline);
 
-      const wallH = isStart || isEnd ? Math.max(style.wallH, 5.2) : style.wallH;
+      const wallHolder = new THREE.Group();
+      wallHolder.position.y = padH;
+      roomGroup.add(wallHolder);
+
+      const wallH = isStart || isEnd ? Math.max(style.wallH, 5.4) : style.wallH;
       const wt = Math.min(style.wallThick, w * 0.16, d * 0.16);
       const wallColor = isStart ? 0x10b981 : isEnd ? 0xf97316 : style.wall;
-      const baseWallOpacity = isStart || isEnd ? 0.68 : style.wallOpacity;
+      const rawWallOpacity = isStart || isEnd ? 0.72 : style.wallOpacity;
 
       const wallMat = new THREE.MeshStandardMaterial({
         color: wallColor,
         transparent: true,
-        opacity: baseWallOpacity,
-        roughness: 0.42,
-        metalness: 0.08,
+        opacity: rawWallOpacity,
+        roughness: 0.38,
+        metalness: 0.1,
         emissive: isStart || isEnd ? wallColor : 0x000000,
-        emissiveIntensity: isStart || isEnd ? 0.25 : 0,
+        emissiveIntensity: isStart || isEnd ? 0.24 : 0,
       });
 
       const edgeMat = new THREE.LineBasicMaterial({
         color: isStart ? 0x064e3b : isEnd ? 0x7c2d12 : style.edge,
         transparent: true,
-        opacity: 0.72,
+        opacity: 0.74,
       });
 
       [
@@ -504,14 +564,15 @@ export default function Floorplan3D({
       ].forEach((spec) => {
         const wGeo = new THREE.BoxGeometry(spec.gw, wallH, spec.gd);
         const wMesh = new THREE.Mesh(wGeo, wallMat);
-        wMesh.position.set(spec.px, padH + wallH / 2, spec.pz);
+        wMesh.position.set(spec.px, wallH / 2, spec.pz);
         wMesh.castShadow = room.type !== 'corridor';
         wMesh.receiveShadow = true;
         wMesh.userData = { room };
-        roomGroup.add(wMesh);
+        wallHolder.add(wMesh);
+
         const wEdges = new THREE.LineSegments(new THREE.EdgesGeometry(wGeo), edgeMat);
         wEdges.position.copy(wMesh.position);
-        roomGroup.add(wEdges);
+        wallHolder.add(wEdges);
       });
 
       if (room.type === 'stairs') {
@@ -519,16 +580,25 @@ export default function Floorplan3D({
         for (let s = 0; s < stepCount; s++) {
           const stepH = (wallH * 0.52 * (s + 1)) / stepCount;
           const stepDepth = Math.max(0.8, (d - wt * 2) / stepCount);
-          const sGeo = new THREE.BoxGeometry(Math.max(1, w - wt * 2.5), stepH, stepDepth * 0.92);
-          const sMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 });
+          const sGeo = new THREE.BoxGeometry(Math.max(1, w - wt * 2.5), stepH, stepDepth * 0.9);
+          const sMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45 });
           const sMesh = new THREE.Mesh(sGeo, sMat);
-          sMesh.position.set(0, padH + stepH / 2, -d / 2 + wt + stepDepth * (s + 0.5));
-          roomGroup.add(sMesh);
+          sMesh.position.set(0, stepH / 2, -d / 2 + wt + stepDepth * (s + 0.5));
+          wallHolder.add(sMesh);
         }
       }
 
+      const hoverGeo = new THREE.BoxGeometry(w + 1.05, Math.max(wallH + 1.2, 3.2), d + 1.05);
+      const hoverOutline = new THREE.LineSegments(
+        new THREE.EdgesGeometry(hoverGeo),
+        new THREE.LineBasicMaterial({ color: 0x141b2d, transparent: true, opacity: 0.95 })
+      );
+      hoverOutline.position.y = padH + Math.max(wallH + 1.2, 3.2) / 2;
+      hoverOutline.visible = false;
+      roomGroup.add(hoverOutline);
+
       if (isStart || isEnd) {
-        const haloGeo = new THREE.RingGeometry(Math.min(w, d) * 0.34, Math.min(w, d) * 0.44, 32);
+        const haloGeo = new THREE.RingGeometry(Math.min(w, d) * 0.3, Math.min(w, d) * 0.42, 36);
         const haloMat = new THREE.MeshBasicMaterial({
           color: isStart ? 0x10b981 : 0xf97316,
           side: THREE.DoubleSide,
@@ -537,25 +607,46 @@ export default function Floorplan3D({
         });
         const halo = new THREE.Mesh(haloGeo, haloMat);
         halo.rotation.x = -Math.PI / 2;
-        halo.position.y = padH + 0.25;
+        halo.position.y = padH + 0.22;
         roomGroup.add(halo);
       }
 
+      const staggerY = isStart || isEnd ? 2.2 : (idx % 3) * 1.15;
       const accentHex = isStart
         ? '#10B981'
         : isEnd
           ? '#F97316'
           : `#${style.wall.toString(16).padStart(6, '0')}`;
       const tag = isStart ? 'START' : isEnd ? 'DEST' : '';
-      const shortName = room.name.length > 18 ? `${room.name.slice(0, 16)}…` : room.name;
-      const { sprite } = createLabelSprite(shortName, tag, accentHex);
-      sprite.position.set(0, padH + wallH + 3.4, 0);
+      const shortName = room.name.length > 16 ? `${room.name.slice(0, 14)}…` : room.name;
+      const { sprite, boxW, boxH } = createLabelSprite(shortName, tag, accentHex);
+      sprite.position.set(0, padH + wallH + 2.8 + staggerY, 0);
       roomGroup.add(sprite);
 
       state.roomsGroup.add(roomGroup);
-      state.roomMeshes.set(room.id, { room, padMat, wallMat, baseEmissiveIntensity, baseWallOpacity });
+      state.labels.push({ sprite, boxW, boxH, roomId: room.id, type: room.type, isEndpoint: isStart || isEnd });
+      state.roomMeshes.set(room.id, {
+        room,
+        padMat,
+        wallMat,
+        edgeMat,
+        wallHolder,
+        hoverOutline,
+        labelSprite: sprite,
+        padH,
+        baseWallH: wallH,
+        staggerY,
+        worldCenter: new THREE.Vector3(cx, 0, cz),
+        worldW: w,
+        worldD: d,
+        baseEmissiveIntensity,
+        rawWallOpacity,
+        baseWallOpacity: rawWallOpacity,
+      });
     });
-  }, [floorplan, startRoomId, endRoomId]);
+
+    applyWallModeVisuals(wallModeRef.current);
+  }, [floorplan, startRoomId, endRoomId, applyWallModeVisuals]);
 
   useEffect(() => {
     const state = sceneRefs.current;
@@ -565,6 +656,7 @@ export default function Floorplan3D({
     state.routeCurve = null;
     state.beacon = null;
     state.beaconRing = null;
+    state.walkT = 0;
 
     if (!floorplan || !Array.isArray(activeRoute) || activeRoute.length < 2) return;
 
@@ -572,19 +664,19 @@ export default function Floorplan3D({
     const gh = floorplan.gridHeight || 1000;
     const pts = activeRoute
       .filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.y))
-      .map((p) => new THREE.Vector3((p.x - gw / 2) * SCALE, 2.9, (p.y - gh / 2) * SCALE));
+      .map((p) => new THREE.Vector3((p.x - gw / 2) * SCALE, 2.75, (p.y - gh / 2) * SCALE));
 
     if (pts.length < 2) return;
 
     const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.25);
     state.routeCurve = curve;
 
-    const segments = Math.max(36, pts.length * 16);
+    const segments = Math.max(40, pts.length * 16);
     const tubeGeo = new THREE.TubeGeometry(curve, segments, 0.72, 12, false);
     const tubeMat = new THREE.MeshStandardMaterial({
       color: 0xe5f34a,
       emissive: 0x2563eb,
-      emissiveIntensity: 0.9,
+      emissiveIntensity: 0.95,
       roughness: 0.2,
       metalness: 0.1,
     });
@@ -592,11 +684,11 @@ export default function Floorplan3D({
     tubeMesh.renderOrder = 6;
     state.routeGroup.add(tubeMesh);
 
-    const glowGeo = new THREE.TubeGeometry(curve, segments, 1.38, 10, false);
+    const glowGeo = new THREE.TubeGeometry(curve, segments, 1.42, 10, false);
     const glowMat = new THREE.MeshBasicMaterial({
       color: 0x38bdf8,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.3,
       depthWrite: false,
     });
     const glowMesh = new THREE.Mesh(glowGeo, glowMat);
@@ -605,30 +697,35 @@ export default function Floorplan3D({
 
     const startPin = new THREE.Mesh(
       new THREE.SphereGeometry(1.45, 20, 20),
-      new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.65 })
+      new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.7 })
     );
     startPin.position.copy(pts[0]);
     state.routeGroup.add(startPin);
 
     const endPin = new THREE.Mesh(
-      new THREE.OctahedronGeometry(1.85, 0),
-      new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 0.75 })
+      new THREE.OctahedronGeometry(1.9, 0),
+      new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 0.78 })
     );
     endPin.position.set(pts[pts.length - 1].x, pts[pts.length - 1].y + 0.8, pts[pts.length - 1].z);
     state.routeGroup.add(endPin);
 
     const beacon = new THREE.Mesh(
-      new THREE.SphereGeometry(1.18, 20, 20),
-      new THREE.MeshBasicMaterial({ color: 0xe5f34a })
+      new THREE.SphereGeometry(1.22, 22, 22),
+      new THREE.MeshStandardMaterial({
+        color: 0xfacc15,
+        emissive: 0xe5f34a,
+        emissiveIntensity: 1.2,
+        roughness: 0.15,
+      })
     );
     beacon.position.copy(pts[0]);
-    beacon.renderOrder = 10;
+    beacon.renderOrder = 12;
     state.routeGroup.add(beacon);
     state.beacon = beacon;
 
     const beaconRing = new THREE.Mesh(
-      new THREE.RingGeometry(1.1, 1.65, 24),
-      new THREE.MeshBasicMaterial({ color: 0x2563eb, side: THREE.DoubleSide, transparent: true, opacity: 0.6 })
+      new THREE.RingGeometry(1.2, 1.85, 28),
+      new THREE.MeshBasicMaterial({ color: 0x2563eb, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
     );
     beaconRing.rotation.x = -Math.PI / 2;
     beaconRing.position.copy(pts[0]);
@@ -637,88 +734,170 @@ export default function Floorplan3D({
   }, [floorplan, activeRoute]);
 
   const hasRooms = Boolean(floorplan?.rooms?.length);
+  const hasRoute = Array.isArray(activeRoute) && activeRoute.length >= 2;
+  const focusedRoom = hasRooms ? floorplan.rooms.find((r) => r.id === focusedRoomId) : null;
 
   return (
-    <div className="relative w-full h-full min-h-[380px] sm:min-h-[460px] lg:min-h-[540px] bg-[#EFEAE0] select-none overflow-hidden rounded-sm">
+    <div className="relative h-full min-h-[420px] w-full select-none overflow-hidden rounded-lg bg-[#EDE7DB] sm:min-h-[520px] lg:min-h-[580px]">
       <div
         ref={containerRef}
-        className="w-full h-full touch-none"
+        className="h-full w-full touch-none"
         role="img"
         aria-label={
           hasRooms
-            ? `Interactive 3D architectural model of ${floorplan.name}. Drag to orbit, scroll or pinch to zoom, tap any room to select.`
+            ? `Interactive 3D architectural model of ${floorplan.name}. Drag to orbit, scroll or pinch to zoom, click any room to fly in and select.`
             : 'Empty 3D floorplan viewport'
         }
       />
 
       {!hasRooms && (
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="bg-white/95 border border-[#141B2D] px-4 py-3 text-sm font-mono text-[#141B2D]">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div className="border border-[#141B2D] bg-white/95 px-4 py-3 font-mono text-sm text-[#141B2D]">
             No floorplan zones loaded yet.
           </div>
         </div>
       )}
 
-      <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-2 bg-white/95 border border-[#141B2D] px-2.5 py-1 text-[11px] font-mono font-semibold uppercase tracking-wide text-[#141B2D] shadow-[2px_2px_0_#141B2D]">
-          <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
-          {floorplan?.shortLabel || '3D View'}
+      <div className="pointer-events-none absolute left-3 top-3 flex max-w-[55%] flex-wrap items-center gap-1.5">
+        <span className="inline-flex items-center gap-1.5 border border-[#141B2D] bg-white/95 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-[#141B2D] shadow-[2px_2px_0_#141B2D] sm:text-[11px]">
+          <span className="tg-pulse-dot h-2 w-2 rounded-full bg-[#2563EB]" />
+          <span className="truncate">{floorplan?.category || '3D Explorer'}</span>
         </span>
-        {hoveredRoom && (
-          <span className="inline-flex items-center gap-1.5 bg-[#141B2D] text-[#E5F34A] border border-[#141B2D] px-2.5 py-1 text-[11px] font-mono">
-            {hoveredRoom.name} · {hoveredRoom.type}
+        {(hoveredRoom || focusedRoom) && (
+          <span className="inline-flex items-center gap-1.5 border border-[#141B2D] bg-[#141B2D] px-2.5 py-1 font-mono text-[10px] text-[#E5F34A] sm:text-[11px]">
+            {(hoveredRoom || focusedRoom).name} · {(hoveredRoom || focusedRoom).type}
           </span>
         )}
       </div>
 
-      <div className="absolute top-3 right-3 flex flex-col sm:flex-row gap-1.5" role="group" aria-label="3D camera views">
-        <button
-          type="button"
-          onClick={() => animateCameraTo('isometric')}
-          aria-pressed={activeView === 'isometric'}
-          className={`arch-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-mono font-semibold cursor-pointer ${
-            activeView === 'isometric' ? 'bg-[#141B2D] text-[#E5F34A]' : 'bg-white/95 text-[#141B2D] hover:bg-[#E5F34A]'
-          }`}
+      <div className="absolute right-3 top-3 flex flex-col items-end gap-1.5">
+        <div className="flex flex-wrap justify-end gap-1" role="group" aria-label="3D camera views">
+          <button
+            type="button"
+            onClick={() => animateCameraTo('isometric')}
+            aria-pressed={activeView === 'isometric'}
+            className={`hud-btn inline-flex cursor-pointer items-center gap-1 border border-[#141B2D] px-2 py-1 font-mono text-[10px] font-bold sm:px-2.5 sm:py-1.5 sm:text-[11px] ${
+              activeView === 'isometric'
+                ? 'bg-[#141B2D] text-[#E5F34A]'
+                : 'bg-white/95 text-[#141B2D] hover:bg-[#E5F34A]'
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Isometric</span>
+            <span className="sm:hidden">Iso</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => animateCameraTo('topDown')}
+            aria-pressed={activeView === 'topDown'}
+            className={`hud-btn inline-flex cursor-pointer items-center gap-1 border border-[#141B2D] px-2 py-1 font-mono text-[10px] font-bold sm:px-2.5 sm:py-1.5 sm:text-[11px] ${
+              activeView === 'topDown'
+                ? 'bg-[#141B2D] text-[#E5F34A]'
+                : 'bg-white/95 text-[#141B2D] hover:bg-[#E5F34A]'
+            }`}
+          >
+            <Compass className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Top-Down</span>
+            <span className="sm:hidden">Top</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => animateCameraTo('reset')}
+            aria-label="Reset 3D camera view"
+            className="hud-btn inline-flex cursor-pointer items-center gap-1 border border-[#141B2D] bg-white/95 px-2 py-1 font-mono text-[10px] font-bold text-[#141B2D] hover:bg-[#E5F34A] sm:px-2.5 sm:py-1.5 sm:text-[11px]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Reset</span>
+          </button>
+        </div>
+
+        <div
+          className="inline-flex border border-[#141B2D] bg-white/95 p-0.5 shadow-[2px_2px_0_#141B2D]"
+          role="group"
+          aria-label="Wall height and X-Ray mode"
         >
-          <Layers className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Isometric</span>
-          <span className="sm:hidden">Iso</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => animateCameraTo('topDown')}
-          aria-pressed={activeView === 'topDown'}
-          className={`arch-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-mono font-semibold cursor-pointer ${
-            activeView === 'topDown' ? 'bg-[#141B2D] text-[#E5F34A]' : 'bg-white/95 text-[#141B2D] hover:bg-[#E5F34A]'
-          }`}
-        >
-          <Compass className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Top-Down</span>
-          <span className="sm:hidden">Top</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => animateCameraTo('reset')}
-          aria-label="Reset 3D camera view"
-          className="arch-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-mono font-semibold bg-white/95 text-[#141B2D] hover:bg-[#E5F34A] cursor-pointer"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Reset View</span>
-        </button>
+          <span className="hidden items-center px-1.5 font-mono text-[9px] font-bold uppercase text-[#475569] sm:inline-flex">
+            <Eye className="mr-1 h-3 w-3" /> Walls
+          </span>
+          {WALL_MODES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setWallMode(m.id)}
+              aria-pressed={wallMode === m.id}
+              className={`cursor-pointer px-2 py-0.5 font-mono text-[10px] font-bold transition ${
+                wallMode === m.id ? 'bg-[#2563EB] text-white' : 'text-[#141B2D] hover:bg-[#E5F34A]'
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-white/92 backdrop-blur-sm border border-[#141B2D] px-2.5 py-1.5 text-[10px] sm:text-[11px] font-mono text-[#141B2D]">
+      <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        {hasRoute && (
+          <div className="pointer-events-auto inline-flex flex-wrap items-center gap-1.5 border border-[#141B2D] bg-[#141B2D]/95 px-2 py-1.5 text-white shadow-[3px_3px_0_#2563EB]">
+            <button
+              type="button"
+              onClick={toggleWalkRoute}
+              className="inline-flex cursor-pointer items-center gap-1.5 bg-[#E5F34A] px-2.5 py-1 font-mono text-[11px] font-bold text-[#141B2D] transition hover:bg-white"
+            >
+              {isWalking ? (
+                <>
+                  <Pause className="h-3 w-3 fill-current" /> Pause
+                </>
+              ) : (
+                <>
+                  <Play className="h-3 w-3 fill-current" />
+                  {walkProgress >= 99 ? 'Replay Path' : 'Walk Path'}
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setFollowCam((v) => !v);
+                if (!isWalking) restartWalk();
+              }}
+              aria-pressed={followCam}
+              title="Follow the glowing marker along the corridor"
+              className={`inline-flex cursor-pointer items-center gap-1 border px-2 py-1 font-mono text-[10px] font-bold transition ${
+                followCam
+                  ? 'border-[#38BDF8] bg-[#38BDF8] text-[#070B14]'
+                  : 'border-white/25 bg-white/10 text-white hover:border-[#E5F34A]'
+              }`}
+            >
+              <Video className="h-3 w-3" />
+              Follow
+            </button>
+
+            <div className="flex items-center gap-1.5 px-1">
+              <div className="h-1.5 w-14 overflow-hidden bg-white/20 sm:w-20">
+                <div
+                  className="h-full bg-[#E5F34A] transition-[width] duration-75"
+                  style={{ width: `${walkProgress}%` }}
+                />
+              </div>
+              <span className="font-mono text-[10px] tabular-nums text-[#E5F34A]">
+                {walkProgress}%
+              </span>
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border border-[#141B2D] bg-white/92 px-2.5 py-1.5 font-mono text-[10px] text-[#141B2D] backdrop-blur-sm">
           {LEGEND_ITEMS.map((item) => (
-            <span key={item.key} className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 border border-[#141B2D]/40 inline-block" style={{ backgroundColor: item.swatch }} />
+            <span key={item.key} className="inline-flex items-center gap-1">
+              <span
+                className="inline-block h-2.5 w-2.5 border border-[#141B2D]/40"
+                style={{ backgroundColor: item.swatch }}
+              />
               {item.label}
             </span>
           ))}
         </div>
-        <span className="hidden md:inline-block bg-white/90 border border-[#141B2D] px-2 py-1 text-[10px] font-mono text-[#475569]">
-          Drag orbit · Scroll zoom · Tap room
-        </span>
       </div>
     </div>
   );

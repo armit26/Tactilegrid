@@ -1,1 +1,182 @@
 @import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --tg-paper-bg: #F3EFE6;
+  --tg-paper-surface: #FFFFFF;
+  --tg-paper-muted: #ECE7DC;
+  --tg-ink: #141B2D;
+  --tg-ink-soft: #475569;
+  --tg-border: #141B2D;
+  --tg-border-soft: rgba(20, 27, 45, 0.22);
+  --tg-cobalt: #2563EB;
+  --tg-lime: #E5F34A;
+  --tg-emerald: #10B981;
+  --tg-amber: #F59E0B;
+  --tg-shadow: 4px 4px 0 #141B2D;
+  --tg-shadow-sm: 2px 2px 0 #141B2D;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background-color: #070B14;
+  color: var(--tg-ink);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Studio Paper Drafting Board Background */
+.drafting-paper {
+  background-color: var(--tg-paper-bg);
+  background-image:
+    linear-gradient(to right, rgba(20, 27, 45, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 27, 45, 0.055) 1px, transparent 1px),
+    linear-gradient(to right, rgba(20, 27, 45, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 27, 45, 0.025) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+}
+
+/* Cohesive High-Contrast Studio Surface */
+.drafting-hc {
+  background-color: #070B14;
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.07) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.studio-card {
+  background: var(--tg-paper-surface);
+  border: 1.5px solid var(--tg-border);
+  box-shadow: 3px 3px 0 rgba(20, 27, 45, 0.12);
+  transition: box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    background-color 220ms ease,
+    color 220ms ease;
+}
+
+.studio-card:hover {
+  box-shadow: var(--tg-shadow);
+}
+
+.studio-card-hc {
+  background: #0F172A;
+  border: 1.5px solid rgba(250, 204, 21, 0.72);
+  box-shadow: 3px 3px 0 rgba(56, 189, 248, 0.25);
+  color: #F8FAFC;
+  transition: box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    background-color 220ms ease,
+    color 220ms ease;
+}
+
+.studio-card-hc:hover {
+  border-color: #FACC15;
+  box-shadow: 4px 4px 0 rgba(250, 204, 21, 0.32);
+}
+
+.hud-btn {
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.hud-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 #141B2D;
+}
+
+.hud-btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 0 0 0 #141B2D;
+}
+
+/* Landing page editorial film grain (ultra-subtle SVG noise) */
+.landing-vignette {
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    transparent 36%,
+    rgba(7, 11, 20, 0.62) 100%
+  );
+}
+
+/* Smooth chapter text transitions */
+@keyframes tgFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tg-enter {
+  animation: tgFadeSlideUp 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes tgPulseDot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.45;
+  }
+}
+
+.tg-pulse-dot {
+  animation: tgPulseDot 1.8s ease-in-out infinite;
+}
+
+/* Crisp keyboard focus rings */
+:focus-visible {
+  outline: 2.5px solid #2563EB;
+  outline-offset: 2px;
+}
+
+.hc-scope :focus-visible {
+  outline: 2.5px solid #FACC15;
+  outline-offset: 2px;
+}
+
+/* Refined scrollbars */
+.studio-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.studio-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.studio-scroll::-webkit-scrollbar-thumb {
+  background: rgba(20, 27, 45, 0.25);
+  border-radius: 999px;
+}
+.hc-scope .studio-scroll::-webkit-scrollbar-thumb {
+  background: rgba(250, 204, 21, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .tg-enter,
+  .tg-pulse-dot {
+    animation: none;
+  }
+}
