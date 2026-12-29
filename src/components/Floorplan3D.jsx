@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { Compass, Eye, Layers, Pause, Play, RotateCcw, Video } from 'lucide-react';
+import { Compass, Eye, Layers, Maximize2, Minimize2, Pause, Play, RotateCcw, Video } from 'lucide-react';
 import {
   CAMERA_PRESETS,
   LEGEND_ITEMS,
@@ -37,7 +37,22 @@ export default function Floorplan3D({
   activeRoute = [],
   onSelectRoom,
 }) {
+  const viewportRef = useRef(null);
   const containerRef = useRef(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else el.requestFullscreen?.();
+  }, []);
   const onSelectRoomRef = useRef(onSelectRoom);
   const [hoveredRoom, setHoveredRoom] = useState(null);
   const [focusedRoomId, setFocusedRoomId] = useState(null);
@@ -810,7 +825,7 @@ export default function Floorplan3D({
   const focusedRoom = hasRooms ? floorplan.rooms.find((r) => r.id === focusedRoomId) : null;
 
   return (
-    <div className="relative h-full min-h-[420px] w-full select-none overflow-hidden rounded-lg bg-[#EAE4D6] sm:min-h-[540px] lg:min-h-[600px]">
+    <div ref={viewportRef} className="relative h-full min-h-[420px] w-full select-none overflow-hidden rounded-lg bg-[#EAE4D6] sm:min-h-[540px] lg:min-h-[600px]">
       <div
         ref={containerRef}
         className="h-full w-full touch-none"
@@ -878,6 +893,16 @@ export default function Floorplan3D({
             className="hud-btn inline-flex cursor-pointer items-center gap-1 border border-[#141B2D] bg-white/95 px-2 py-1 font-mono text-[10px] font-bold text-[#141B2D] hover:bg-[#E5F34A] sm:px-2.5 sm:py-1.5 sm:text-[11px]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+            title={isFullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen 3D view'}
+            className="hud-btn inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[#141B2D] bg-[#E5F34A] px-2 py-1 font-mono text-[10px] font-bold text-[#141B2D] hover:bg-white sm:px-2.5 sm:py-1.5 sm:text-[11px]"
+          >
+            {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+            <span className="hidden sm:inline">{isFullscreen ? 'Exit' : 'Full'}</span>
           </button>
         </div>
 

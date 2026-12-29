@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Box, Layers, Move3d, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Box, Layers, Maximize2, Minimize2, Move3d, Sparkles } from 'lucide-react';
 import TactileCanvas from './TactileCanvas';
 
 /**
@@ -15,7 +15,22 @@ export default function InteractiveMap2D({
   highContrast,
   onSelectRoom,
 }) {
-  const [depthMode, setDepthMode] = useState('flat'); // 'flat' | 'tilt'
+  const stageRef = useRef(null);
+  const [depthMode, setDepthMode] = useState('flat');
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, []);
+
+  const toggleFullscreen = () => {
+    const el = stageRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else el.requestFullscreen?.();
+  }; // 'flat' | 'tilt'
   const [tilt, setTilt] = useState({ rx: 20, ry: -6 });
 
   const handlePointerMove = (e) => {
@@ -33,7 +48,7 @@ export default function InteractiveMap2D({
   const hc = highContrast;
 
   return (
-    <div className="flex h-full flex-col gap-2">
+    <div ref={stageRef} className="flex h-full flex-col gap-2 bg-inherit">
       {/* Interactive 2D / 2.5D Relief Control Bar */}
       <div
         className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-1.5 font-mono text-[11px] ${
