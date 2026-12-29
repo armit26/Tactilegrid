@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import LandingFlythrough from './components/LandingFlythrough';
 import Floorplan3D from './components/Floorplan3D';
-import TactileCanvas from './components/TactileCanvas';
+import InteractiveMap2D from './components/InteractiveMap2D';
 import { SAMPLE_FLOORPLANS } from './data/sampleFloorplans';
 import { auditAccessibility, computeRoute } from './utils/routing';
 import { downloadBrailleSvg } from './utils/brailleSvg';
@@ -741,7 +741,7 @@ export default function App() {
                   onSelectRoom={handleSelectRoom}
                 />
               ) : (
-                <TactileCanvas
+                <InteractiveMap2D
                   floorplan={floorplan}
                   startRoomId={startRoomId}
                   endRoomId={endRoomId}
